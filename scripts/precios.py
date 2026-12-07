@@ -26,6 +26,7 @@ def get_json(url):
 def main():
     data = json.loads((ROOT / "data.json").read_text())
     prices = {}
+    history = {}
 
     for a in data["assets"]:
         sym = a.get("yahoo")
@@ -41,6 +42,21 @@ def main():
             }
         except Exception as e:  # noqa: BLE001
             print(f"Sin precio para {sym}: {e}")
+            continue
+        if a.get("chart"):
+            # Cierre de cada día desde la compra, para la gráfica de la página.
+            try:
+                res = get_json(
+                    f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range=1y&interval=1d"
+                )["chart"]["result"][0]
+                closes = res["indicators"]["quote"][0]["close"]
+                history[a["id"]] = [
+                    [datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d"), round(c, 2)]
+                    for t, c in zip(res["timestamp"], closes)
+                    if c is not None
+                ]
+            except Exception as e:  # noqa: BLE001
+                print(f"Sin historial para {sym}: {e}")
 
     ids = {a["coingecko"]: a["id"] for a in data["assets"] if a.get("coingecko")}
     if ids:
@@ -62,7 +78,10 @@ def main():
     for f in ("index.html", "data.json"):
         shutil.copy(ROOT / f, SITE / f)
     (SITE / "prices.json").write_text(
-        json.dumps({"updated": datetime.now(timezone.utc).isoformat(), "prices": prices}, indent=2)
+        json.dumps(
+            {"updated": datetime.now(timezone.utc).isoformat(), "prices": prices, "history": history},
+            indent=2,
+        )
     )
     print(json.dumps(prices, indent=2))
 

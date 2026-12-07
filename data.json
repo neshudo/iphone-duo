@@ -33,14 +33,29 @@
       "id": "ANT",
       "name": "Anthropic",
       "type": "Acción · IPO",
-      "status": "pending",
-      "qty": 6,
-      "maxPrice": 92,
-      "priceRange": "$70 – $78",
-      "cost": 552,
+      "qty": 5.424475,
+      "buyPrice": 91.82,
+      "cost": 498.06,
       "date": "2026-11-10",
       "ipoDate": "2026-11-19",
-      "yahoo": null,
+      "lots": [
+        {
+          "date": "2026-11-10",
+          "qty": 1,
+          "price": 83.0,
+          "cost": 83.0,
+          "label": "IPO"
+        },
+        {
+          "date": "2026-11-21",
+          "qty": 4.424475,
+          "price": 93.81,
+          "cost": 415.06,
+          "label": "Compra a mercado"
+        }
+      ],
+      "chart": true,
+      "yahoo": "ANT",
       "color": "clay"
     },
     {
